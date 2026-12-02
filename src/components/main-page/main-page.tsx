@@ -1,11 +1,14 @@
 import { useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { changeCity } from '../../store/action';
+import { changeActiveOffer, changeCity, changeSortType } from '../../store/action';
 import { type AppDispatch, type RootState } from '../../store';
+import { type SortType } from '../../types/sort-type';
+import sortOffers from '../../utils/sort-offers';
 import CitiesList from '../cities-list/cities-list';
 import Map from '../map/map';
 import OffersList from '../offers-list/offers-list';
+import SortingOptions from '../sorting-options/sorting-options';
 
 const cities = ['Paris', 'Cologne', 'Brussels', 'Amsterdam', 'Hamburg', 'Dusseldorf'];
 
@@ -13,7 +16,10 @@ function MainPage() {
   const dispatch = useDispatch<AppDispatch>();
   const currentCity = useSelector((state: RootState) => state.city);
   const offers = useSelector((state: RootState) => state.offers);
+  const sortType = useSelector((state: RootState) => state.sortType);
+  const activeOfferId = useSelector((state: RootState) => state.activeOfferId);
   const cityOffers = useMemo(() => offers.filter((offer) => offer.city === currentCity), [currentCity, offers]);
+  const sortedOffers = useMemo(() => sortOffers(cityOffers, sortType), [cityOffers, sortType]);
 
   return (
     <div className="page page--gray page--main">
@@ -57,25 +63,25 @@ function MainPage() {
             <section className="cities__places places">
               <h2 className="visually-hidden">Places</h2>
               <b className="places__found">{cityOffers.length} places to stay in {currentCity}</b>
-              <form className="places__sorting" action="#" method="get">
-                <span className="places__sorting-caption">Sort by</span>
-                <span className="places__sorting-type" tabIndex={0}>Popular<svg className="places__sorting-arrow" width="7" height="4"><use xlinkHref="#icon-arrow-select" /></svg></span>
-                <ul className="places__options places__options--custom">
-                  <li className="places__option places__option--active" tabIndex={0}>Popular</li>
-                  <li className="places__option" tabIndex={0}>Price: low to high</li>
-                  <li className="places__option" tabIndex={0}>Price: high to low</li>
-                  <li className="places__option" tabIndex={0}>Top rated first</li>
-                </ul>
-              </form>
+              <SortingOptions
+                sortType={sortType}
+                onSortTypeChange={(nextSortType: SortType) => dispatch(changeSortType(nextSortType))}
+              />
               {cityOffers.length > 0 ? (
-                <OffersList offers={cityOffers} />
+                <OffersList
+                  offers={sortedOffers}
+                  activeOfferId={activeOfferId}
+                  onActiveOfferChange={(offerId) => dispatch(changeActiveOffer(offerId))}
+                />
               ) : (
                 <div className="cities__places-list places__list tabs__content">
                   <p>No places to stay available</p>
                 </div>
               )}
             </section>
-            <div className="cities__right-section"><Map offers={cityOffers} /></div>
+            <div className="cities__right-section">
+              <Map offers={cityOffers} activeOfferId={activeOfferId} />
+            </div>
           </div>
         </div>
       </main>

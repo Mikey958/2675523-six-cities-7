@@ -67,7 +67,7 @@ function OffersMap({ offers, activeOfferId = null, className = 'cities__map map'
       const marker = L.marker(
         [offer.location.latitude, offer.location.longitude],
         {
-          icon: offer.id === activeOfferId ? activeMarkerIcon : defaultMarkerIcon,
+          icon: defaultMarkerIcon,
           title: offer.title,
           alt: offer.title,
         }
@@ -83,13 +83,13 @@ function OffersMap({ offers, activeOfferId = null, className = 'cities__map map'
       const { latitude, longitude } = offers[0].location;
       map.setView([latitude, longitude], 13);
     }
-  }, [activeOfferId, offers]);
+  }, [offers]);
 
   useEffect(() => {
     markersRef.current.forEach((marker, offerId) => {
       marker.setIcon(offerId === activeOfferId ? activeMarkerIcon : defaultMarkerIcon);
     });
-  }, [activeOfferId]);
+  }, [activeOfferId, offers]);
 
   return <section className={className} ref={mapContainerRef} aria-label="Map of rental offers" />;
 }
