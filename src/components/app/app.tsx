@@ -24,7 +24,7 @@ function App({ reviews }: AppProps) {
         <Route
           path="/favorites"
           element={
-            <PrivateRoute isAuthorized={false}>
+            <PrivateRoute>
               <FavoritesPage offers={offers} />
             </PrivateRoute>
           }

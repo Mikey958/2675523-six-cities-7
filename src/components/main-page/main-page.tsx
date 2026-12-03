@@ -1,8 +1,10 @@
 import { useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { changeActiveOffer, changeCity, changeSortType } from '../../store/action';
+import { changeActiveOffer, changeCity, changeSortType, setAuthorizationStatus, setUserInfo } from '../../store/action';
 import { type AppDispatch, type RootState } from '../../store';
+import { dropToken } from '../../services/token';
+import { AuthorizationStatus } from '../../types/authorization-status';
 import { type SortType } from '../../types/sort-type';
 import sortOffers from '../../utils/sort-offers';
 import CitiesList from '../cities-list/cities-list';
@@ -20,12 +22,20 @@ function MainPage() {
   const isOffersLoading = useSelector((state: RootState) => state.isOffersLoading);
   const sortType = useSelector((state: RootState) => state.sortType);
   const activeOfferId = useSelector((state: RootState) => state.activeOfferId);
+  const authorizationStatus = useSelector((state: RootState) => state.authorizationStatus);
+  const user = useSelector((state: RootState) => state.user);
   const cityOffers = useMemo(() => offers.filter((offer) => offer.city === currentCity), [currentCity, offers]);
   const sortedOffers = useMemo(() => sortOffers(cityOffers, sortType), [cityOffers, sortType]);
 
-  if (isOffersLoading) {
+  if (isOffersLoading || authorizationStatus === AuthorizationStatus.Unknown) {
     return <Spinner />;
   }
+
+  const handleSignOut = () => {
+    dropToken();
+    dispatch(setUserInfo(null));
+    dispatch(setAuthorizationStatus(AuthorizationStatus.NoAuth));
+  };
 
   return (
     <div className="page page--gray page--main">
@@ -39,14 +49,30 @@ function MainPage() {
             </div>
             <nav className="header__nav">
               <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <Link className="header__nav-link header__nav-link--profile" to="/favorites">
-                    <div className="header__avatar-wrapper user__avatar-wrapper" />
-                    <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
-                    <span className="header__favorite-count">{offers.filter((offer) => offer.isFavorite).length}</span>
-                  </Link>
-                </li>
-                <li className="header__nav-item"><Link className="header__nav-link" to="/login"><span className="header__signout">Sign out</span></Link></li>
+                {authorizationStatus === AuthorizationStatus.Auth && user ? (
+                  <>
+                    <li className="header__nav-item user">
+                      <Link className="header__nav-link header__nav-link--profile" to="/favorites">
+                        <div className="header__avatar-wrapper user__avatar-wrapper">
+                          {user.avatarUrl && <img className="header__avatar user__avatar" src={user.avatarUrl} width="20" height="20" alt="" />}
+                        </div>
+                        <span className="header__user-name user__name">{user.email}</span>
+                        <span className="header__favorite-count">{offers.filter((offer) => offer.isFavorite).length}</span>
+                      </Link>
+                    </li>
+                    <li className="header__nav-item">
+                      <button className="header__nav-link button" type="button" onClick={handleSignOut}>
+                        <span className="header__signout">Sign out</span>
+                      </button>
+                    </li>
+                  </>
+                ) : (
+                  <li className="header__nav-item">
+                    <Link className="header__nav-link" to="/login">
+                      <span className="header__login">Sign in</span>
+                    </Link>
+                  </li>
+                )}
               </ul>
             </nav>
           </div>
