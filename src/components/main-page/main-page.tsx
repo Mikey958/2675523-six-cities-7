@@ -9,6 +9,7 @@ import CitiesList from '../cities-list/cities-list';
 import Map from '../map/map';
 import OffersList from '../offers-list/offers-list';
 import SortingOptions from '../sorting-options/sorting-options';
+import Spinner from '../spinner/spinner';
 
 const cities = ['Paris', 'Cologne', 'Brussels', 'Amsterdam', 'Hamburg', 'Dusseldorf'];
 
@@ -16,10 +17,15 @@ function MainPage() {
   const dispatch = useDispatch<AppDispatch>();
   const currentCity = useSelector((state: RootState) => state.city);
   const offers = useSelector((state: RootState) => state.offers);
+  const isOffersLoading = useSelector((state: RootState) => state.isOffersLoading);
   const sortType = useSelector((state: RootState) => state.sortType);
   const activeOfferId = useSelector((state: RootState) => state.activeOfferId);
   const cityOffers = useMemo(() => offers.filter((offer) => offer.city === currentCity), [currentCity, offers]);
   const sortedOffers = useMemo(() => sortOffers(cityOffers, sortType), [cityOffers, sortType]);
+
+  if (isOffersLoading) {
+    return <Spinner />;
+  }
 
   return (
     <div className="page page--gray page--main">

@@ -1,11 +1,13 @@
 import { createReducer } from '@reduxjs/toolkit';
-import { changeActiveOffer, changeCity, changeSortType, loadOffers } from './action';
+import { changeActiveOffer, changeCity, changeSortType } from './action';
+import { fetchOffers } from './api-actions';
 import { type Offer } from '../types/offer';
 import { type SortType } from '../types/sort-type';
 
 export type State = {
   city: string;
   offers: Offer[];
+  isOffersLoading: boolean;
   sortType: SortType;
   activeOfferId: string | null;
 };
@@ -13,6 +15,7 @@ export type State = {
 export const initialState: State = {
   city: 'Paris',
   offers: [],
+  isOffersLoading: false,
   sortType: 'Popular',
   activeOfferId: null,
 };
@@ -23,8 +26,15 @@ const reducer = createReducer(initialState, (builder) => {
       state.city = action.payload;
       state.activeOfferId = null;
     })
-    .addCase(loadOffers, (state, action) => {
+    .addCase(fetchOffers.pending, (state) => {
+      state.isOffersLoading = true;
+    })
+    .addCase(fetchOffers.fulfilled, (state, action) => {
       state.offers = action.payload;
+      state.isOffersLoading = false;
+    })
+    .addCase(fetchOffers.rejected, (state) => {
+      state.isOffersLoading = false;
     })
     .addCase(changeSortType, (state, action) => {
       state.sortType = action.payload;
