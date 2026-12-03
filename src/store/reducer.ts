@@ -1,8 +1,11 @@
 import { createReducer } from '@reduxjs/toolkit';
-import { changeActiveOffer, changeCity, changeSortType } from './action';
+import { changeActiveOffer, changeCity, changeSortType, setAuthorizationStatus, setUserInfo } from './action';
 import { fetchOffers } from './api-actions';
+import { checkAuth, login } from './auth-actions';
 import { type Offer } from '../types/offer';
 import { type SortType } from '../types/sort-type';
+import { AuthorizationStatus, type AuthorizationStatus as AuthorizationStatusType } from '../types/authorization-status';
+import { type UserInfo } from '../types/user';
 
 export type State = {
   city: string;
@@ -10,6 +13,8 @@ export type State = {
   isOffersLoading: boolean;
   sortType: SortType;
   activeOfferId: string | null;
+  authorizationStatus: AuthorizationStatusType;
+  user: UserInfo | null;
 };
 
 export const initialState: State = {
@@ -18,6 +23,8 @@ export const initialState: State = {
   isOffersLoading: false,
   sortType: 'Popular',
   activeOfferId: null,
+  authorizationStatus: AuthorizationStatus.Unknown,
+  user: null,
 };
 
 const reducer = createReducer(initialState, (builder) => {
@@ -41,6 +48,30 @@ const reducer = createReducer(initialState, (builder) => {
     })
     .addCase(changeActiveOffer, (state, action) => {
       state.activeOfferId = action.payload;
+    })
+    .addCase(setAuthorizationStatus, (state, action) => {
+      state.authorizationStatus = action.payload;
+    })
+    .addCase(setUserInfo, (state, action) => {
+      state.user = action.payload;
+    })
+    .addCase(checkAuth.pending, (state) => {
+      state.authorizationStatus = AuthorizationStatus.Unknown;
+    })
+    .addCase(checkAuth.fulfilled, (state, action) => {
+      state.user = action.payload;
+    })
+    .addCase(checkAuth.rejected, (state) => {
+      state.authorizationStatus = AuthorizationStatus.NoAuth;
+      state.user = null;
+    })
+    .addCase(login.fulfilled, (state, action) => {
+      state.authorizationStatus = AuthorizationStatus.Auth;
+      state.user = action.payload;
+    })
+    .addCase(login.rejected, (state) => {
+      state.authorizationStatus = AuthorizationStatus.NoAuth;
+      state.user = null;
     });
 });
 
