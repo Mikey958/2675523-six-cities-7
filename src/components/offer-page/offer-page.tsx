@@ -62,7 +62,7 @@ function OfferPage({ offers, reviews }: OfferPageProps) {
             <div className="offer__gallery">
               {offer.images.slice(0, 6).map((image) => (
                 <div className="offer__image-wrapper" key={image}>
-                  <img className="offer__image" src={`/markup/img/${image}`} alt={`Photo of ${offer.title}`} />
+                  <img className="offer__image" src={image} alt={`Photo of ${offer.title}`} />
                 </div>
               ))}
             </div>
@@ -109,7 +109,7 @@ function OfferPage({ offers, reviews }: OfferPageProps) {
                 <h2 className="offer__host-title">Meet the host</h2>
                 <div className="offer__host-user user">
                   <div className={`offer__avatar-wrapper${offer.host.isPro ? ' offer__avatar-wrapper--pro' : ''} user__avatar-wrapper`}>
-                    <img className="offer__avatar user__avatar" src={`/markup/img/${offer.host.avatarUrl}`} width="74" height="74" alt={`${offer.host.name} avatar`} />
+                    <img className="offer__avatar user__avatar" src={offer.host.avatarUrl} width="74" height="74" alt={`${offer.host.name} avatar`} />
                   </div>
                   <span className="offer__user-name">{offer.host.name}</span>
                   {offer.host.isPro && <span className="offer__user-status">Pro</span>}
