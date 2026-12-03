@@ -4,12 +4,10 @@ import FavoritesEmptyPage from '../favorites-empty-page/favorites-empty-page';
 import PlaceCard from '../place-card/place-card';
 
 type FavoritesPageProps = {
-  offers: Offer[];
+  favoriteOffers: Offer[];
 };
 
-function FavoritesPage({ offers }: FavoritesPageProps) {
-  const favoriteOffers = offers.filter((offer) => offer.isFavorite);
-
+function FavoritesPage({ favoriteOffers }: FavoritesPageProps) {
   if (favoriteOffers.length === 0) {
     return <FavoritesEmptyPage />;
   }

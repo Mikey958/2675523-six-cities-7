@@ -28,6 +28,7 @@ function OffersMap({ offers, activeOfferId = null, className = 'cities__map map'
   const mapRef = useRef<L.Map | null>(null);
   const markerLayerRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
+  const previousActiveOfferIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     const container = mapContainerRef.current;
@@ -86,9 +87,17 @@ function OffersMap({ offers, activeOfferId = null, className = 'cities__map map'
   }, [offers]);
 
   useEffect(() => {
-    markersRef.current.forEach((marker, offerId) => {
-      marker.setIcon(offerId === activeOfferId ? activeMarkerIcon : defaultMarkerIcon);
-    });
+    const previousActiveOfferId = previousActiveOfferIdRef.current;
+
+    if (previousActiveOfferId !== activeOfferId && previousActiveOfferId) {
+      markersRef.current.get(previousActiveOfferId)?.setIcon(defaultMarkerIcon);
+    }
+
+    if (activeOfferId) {
+      markersRef.current.get(activeOfferId)?.setIcon(activeMarkerIcon);
+    }
+
+    previousActiveOfferIdRef.current = activeOfferId;
   }, [activeOfferId, offers]);
 
   return <section className={className} ref={mapContainerRef} aria-label="Map of rental offers" />;

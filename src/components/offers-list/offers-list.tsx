@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { type Offer } from '../../types/offer';
-import PlaceCard from '../place-card/place-card';
+import OfferListItem from './offer-list-item';
 
 type OffersListProps = {
   offers: Offer[];
@@ -17,27 +17,28 @@ function OffersList({
 }: OffersListProps) {
   const [localActiveOfferId, setLocalActiveOfferId] = useState<string | null>(null);
   const currentActiveOfferId = activeOfferId === undefined ? localActiveOfferId : activeOfferId;
+  const isUncontrolled = activeOfferId === undefined;
+  const handleActiveOfferChange = useCallback((offerId: string | null) => {
+    if (isUncontrolled) {
+      setLocalActiveOfferId(offerId);
+      return;
+    }
+
+    onActiveOfferChange?.(offerId);
+  }, [isUncontrolled, onActiveOfferChange]);
   const listClassName = cardType === 'near-places'
     ? 'near-places__list places__list'
     : 'cities__places-list places__list tabs__content';
 
-  const setCurrentActiveOffer = (offerId: string | null) => {
-    if (activeOfferId === undefined) {
-      setLocalActiveOfferId(offerId);
-    }
-    onActiveOfferChange?.(offerId);
-  };
-
   return (
     <div className={listClassName}>
       {offers.map((offer) => (
-        <PlaceCard
+        <OfferListItem
           offer={offer}
           cardType={cardType}
           key={offer.id}
           isActive={offer.id === currentActiveOfferId}
-          onMouseEnter={() => setCurrentActiveOffer(offer.id)}
-          onMouseLeave={() => setCurrentActiveOffer(null)}
+          onActiveOfferChange={handleActiveOfferChange}
         />
       ))}
     </div>
