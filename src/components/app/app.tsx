@@ -7,13 +7,8 @@ import NotFoundPage from '../not-found-page/not-found-page';
 import OfferPage from '../offer-page/offer-page';
 import PrivateRoute from '../private-route/private-route';
 import { type RootState } from '../../store';
-import { type Review } from '../../types/review';
 
-type AppProps = {
-  reviews: Review[];
-};
-
-function App({ reviews }: AppProps) {
+function App() {
   const offers = useSelector((state: RootState) => state.offers);
 
   return (
@@ -29,7 +24,7 @@ function App({ reviews }: AppProps) {
             </PrivateRoute>
           }
         />
-        <Route path="/offer/:id" element={<OfferPage offers={offers} reviews={reviews} />} />
+        <Route path="/offer/:id" element={<OfferPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>

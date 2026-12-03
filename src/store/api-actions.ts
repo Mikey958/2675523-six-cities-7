@@ -1,39 +1,13 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { type AxiosInstance } from 'axios';
 import { type Offer } from '../types/offer';
-
-type ServerOffer = Omit<Offer, 'id' | 'city' | 'description' | 'location'> & {
-  id: number;
-  city: {
-    name: string;
-    location: {
-      latitude: number;
-      longitude: number;
-      zoom: number;
-    };
-  };
-  description: string;
-  location: {
-    latitude: number;
-    longitude: number;
-    zoom: number;
-  };
-};
+import { type ServerOfferPreview } from '../types/server-data';
+import { adaptOfferPreview } from '../services/server-data-adapter';
 
 export const fetchOffers = createAsyncThunk<Offer[], void, { extra: AxiosInstance }>(
   'offers/fetchOffers',
   async (_arg, { extra: api }) => {
-    const { data } = await api.get<ServerOffer[]>('/offers');
-
-    return data.map((serverOffer) => ({
-      ...serverOffer,
-      id: String(serverOffer.id),
-      city: serverOffer.city.name,
-      description: [serverOffer.description],
-      location: {
-        latitude: serverOffer.location.latitude,
-        longitude: serverOffer.location.longitude,
-      },
-    }));
+    const { data } = await api.get<ServerOfferPreview[]>('/offers');
+    return data.map(adaptOfferPreview);
   }
 );

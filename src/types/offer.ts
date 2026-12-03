@@ -14,6 +14,9 @@ export type Offer = {
     latitude: number;
     longitude: number;
   };
+};
+
+export type OfferDetails = Offer & {
   images: string[];
   description: string[];
   bedrooms: number;

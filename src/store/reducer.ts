@@ -2,10 +2,12 @@ import { createReducer } from '@reduxjs/toolkit';
 import { changeActiveOffer, changeCity, changeSortType, setAuthorizationStatus, setUserInfo } from './action';
 import { fetchOffers } from './api-actions';
 import { checkAuth, login } from './auth-actions';
+import { fetchOfferPage, postReview } from './offer-page-actions';
 import { type Offer } from '../types/offer';
 import { type SortType } from '../types/sort-type';
 import { AuthorizationStatus, type AuthorizationStatus as AuthorizationStatusType } from '../types/authorization-status';
 import { type UserInfo } from '../types/user';
+import { type OfferPageState } from '../types/offer-page';
 
 export type State = {
   city: string;
@@ -15,6 +17,7 @@ export type State = {
   activeOfferId: string | null;
   authorizationStatus: AuthorizationStatusType;
   user: UserInfo | null;
+  offerPage: OfferPageState;
 };
 
 export const initialState: State = {
@@ -25,6 +28,16 @@ export const initialState: State = {
   activeOfferId: null,
   authorizationStatus: AuthorizationStatus.Unknown,
   user: null,
+  offerPage: {
+    data: null,
+    isLoading: false,
+    isNotFound: false,
+    loadingError: null,
+    requestedOfferId: null,
+    requestId: null,
+    submittingCommentOfferId: null,
+    commentError: null,
+  },
 };
 
 const reducer = createReducer(initialState, (builder) => {
@@ -72,6 +85,55 @@ const reducer = createReducer(initialState, (builder) => {
     .addCase(login.rejected, (state) => {
       state.authorizationStatus = AuthorizationStatus.NoAuth;
       state.user = null;
+    })
+    .addCase(fetchOfferPage.pending, (state, action) => {
+      state.offerPage.data = null;
+      state.offerPage.isLoading = true;
+      state.offerPage.isNotFound = false;
+      state.offerPage.loadingError = null;
+      state.offerPage.requestedOfferId = action.meta.arg;
+      state.offerPage.requestId = action.meta.requestId;
+      state.offerPage.commentError = null;
+    })
+    .addCase(fetchOfferPage.fulfilled, (state, action) => {
+      if (state.offerPage.requestId !== action.meta.requestId) {
+        return;
+      }
+
+      state.offerPage.data = action.payload;
+      state.offerPage.isLoading = false;
+    })
+    .addCase(fetchOfferPage.rejected, (state, action) => {
+      if (state.offerPage.requestId !== action.meta.requestId) {
+        return;
+      }
+
+      state.offerPage.isLoading = false;
+      state.offerPage.isNotFound = action.payload?.isNotFound ?? false;
+      state.offerPage.loadingError = action.payload?.isNotFound ? null : action.payload?.message ?? action.error.message ?? 'Request failed';
+    })
+    .addCase(postReview.pending, (state, action) => {
+      state.offerPage.submittingCommentOfferId = action.meta.arg.offerId;
+      state.offerPage.commentError = null;
+    })
+    .addCase(postReview.fulfilled, (state, action) => {
+      if (state.offerPage.data?.offer.id === action.meta.arg.offerId) {
+        state.offerPage.data.reviews.unshift(action.payload);
+      }
+
+      if (state.offerPage.submittingCommentOfferId === action.meta.arg.offerId) {
+        state.offerPage.submittingCommentOfferId = null;
+      }
+    })
+    .addCase(postReview.rejected, (state, action) => {
+      if (state.offerPage.submittingCommentOfferId === action.meta.arg.offerId) {
+        state.offerPage.submittingCommentOfferId = null;
+      }
+
+      state.offerPage.commentError = {
+        offerId: action.meta.arg.offerId,
+        message: action.payload ?? action.error.message ?? 'Unable to submit comment',
+      };
     });
 });
 

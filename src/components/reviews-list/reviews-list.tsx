@@ -7,6 +7,7 @@ type ReviewsListProps = {
 
 function ReviewsList({ reviews }: ReviewsListProps) {
   const sortedReviews = [...reviews].sort((first, second) => Date.parse(second.date) - Date.parse(first.date));
+  const visibleReviews = sortedReviews.slice(0, 10);
 
   return (
     <>
@@ -14,7 +15,7 @@ function ReviewsList({ reviews }: ReviewsListProps) {
         Reviews &middot; <span className="reviews__amount">{reviews.length}</span>
       </h2>
       <ul className="reviews__list">
-        {sortedReviews.map((review) => <Review review={review} key={review.id} />)}
+        {visibleReviews.map((review) => <Review review={review} key={review.id} />)}
       </ul>
     </>
   );

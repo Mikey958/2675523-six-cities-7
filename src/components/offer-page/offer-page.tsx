@@ -1,32 +1,60 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { type Offer } from '../../types/offer';
-import { type Review } from '../../types/review';
+import { useDispatch, useSelector } from 'react-redux';
+import { type AppDispatch, type RootState } from '../../store';
+import { fetchOfferPage } from '../../store/offer-page-actions';
+import { AuthorizationStatus } from '../../types/authorization-status';
 import NotFoundPage from '../not-found-page/not-found-page';
 import Map from '../map/map';
 import OffersList from '../offers-list/offers-list';
 import ReviewForm from '../review-form/review-form';
 import ReviewsList from '../reviews-list/reviews-list';
+import Spinner from '../spinner/spinner';
 
-type OfferPageProps = {
-  offers: Offer[];
-  reviews: Review[];
-};
-
-function OfferPage({ offers, reviews }: OfferPageProps) {
+function OfferPage() {
   const { id } = useParams();
-  const offer = offers.find((item) => item.id === id);
+  const dispatch = useDispatch<AppDispatch>();
+  const offers = useSelector((state: RootState) => state.offers);
+  const authorizationStatus = useSelector((state: RootState) => state.authorizationStatus);
+  const offerPage = useSelector((state: RootState) => state.offerPage);
 
-  if (!offer) {
+  useEffect(() => {
+    if (id) {
+      dispatch(fetchOfferPage(id));
+    }
+  }, [dispatch, id]);
+
+  if (!id) {
     return <NotFoundPage />;
   }
 
+  if (offerPage.requestedOfferId === id && offerPage.isNotFound) {
+    return <NotFoundPage />;
+  }
+
+  if (offerPage.requestedOfferId === id && offerPage.loadingError) {
+    return (
+      <div className="page page--gray">
+        <main className="container" role="alert">
+          <p>Unable to load this offer: {offerPage.loadingError}</p>
+          <Link to="/">Return to the main page</Link>
+        </main>
+      </div>
+    );
+  }
+
+  const pageData = offerPage.data?.offer.id === id ? offerPage.data : null;
+
+  if (!pageData) {
+    return <Spinner />;
+  }
+
+  const { offer, reviews } = pageData;
+  const nearbyOffers = pageData.nearbyOffers.slice(0, 3);
   const ratingWidth = Math.round(offer.rating) * 20;
   const offerTypeLabel = `${offer.type[0].toUpperCase()}${offer.type.slice(1)}`;
-  const nearbyOffers = offers
-    .filter((item) => item.city === offer.city && item.id !== offer.id)
-    .slice(0, 3);
-  const offerReviews = reviews.filter((review) => review.offerId === offer.id);
   const mapOffers = [offer, ...nearbyOffers];
+  const commentError = offerPage.commentError?.offerId === id ? offerPage.commentError.message : null;
 
   return (
     <div className="page">
@@ -119,8 +147,14 @@ function OfferPage({ offers, reviews }: OfferPageProps) {
                 </div>
               </div>
               <section className="offer__reviews reviews">
-                <ReviewsList reviews={offerReviews} />
-                <ReviewForm />
+                <ReviewsList reviews={reviews} />
+                {authorizationStatus === AuthorizationStatus.Auth && (
+                  <ReviewForm
+                    offerId={offer.id}
+                    isSubmitting={offerPage.submittingCommentOfferId === id}
+                    errorMessage={commentError}
+                  />
+                )}
               </section>
             </div>
           </div>
