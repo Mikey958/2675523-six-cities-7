@@ -6,10 +6,10 @@ import MainPage from '../main-page/main-page';
 import NotFoundPage from '../not-found-page/not-found-page';
 import OfferPage from '../offer-page/offer-page';
 import PrivateRoute from '../private-route/private-route';
-import { type RootState } from '../../store';
+import { selectFavoriteOffers } from '../../store/selectors';
 
 function App() {
-  const offers = useSelector((state: RootState) => state.offers);
+  const favoriteOffers = useSelector(selectFavoriteOffers);
 
   return (
     <BrowserRouter>
@@ -20,7 +20,7 @@ function App() {
           path="/favorites"
           element={
             <PrivateRoute>
-              <FavoritesPage offers={offers} />
+              <FavoritesPage favoriteOffers={favoriteOffers} />
             </PrivateRoute>
           }
         />

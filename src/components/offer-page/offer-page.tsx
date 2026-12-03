@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { type AppDispatch, type RootState } from '../../store';
@@ -14,9 +14,14 @@ import Spinner from '../spinner/spinner';
 function OfferPage() {
   const { id } = useParams();
   const dispatch = useDispatch<AppDispatch>();
-  const offers = useSelector((state: RootState) => state.offers);
-  const authorizationStatus = useSelector((state: RootState) => state.authorizationStatus);
+  const offers = useSelector((state: RootState) => state.catalog.offers);
+  const authorizationStatus = useSelector((state: RootState) => state.user.authorizationStatus);
   const offerPage = useSelector((state: RootState) => state.offerPage);
+  const pageData = offerPage.data?.offer.id === id ? offerPage.data : null;
+  const pageOffer = pageData?.offer;
+  const nearbyOffersData = pageData?.nearbyOffers;
+  const nearbyOffers = useMemo(() => nearbyOffersData?.slice(0, 3) ?? [], [nearbyOffersData]);
+  const mapOffers = useMemo(() => pageOffer ? [pageOffer, ...nearbyOffers] : [], [pageOffer, nearbyOffers]);
 
   useEffect(() => {
     if (id) {
@@ -43,17 +48,13 @@ function OfferPage() {
     );
   }
 
-  const pageData = offerPage.data?.offer.id === id ? offerPage.data : null;
-
   if (!pageData) {
     return <Spinner />;
   }
 
   const { offer, reviews } = pageData;
-  const nearbyOffers = pageData.nearbyOffers.slice(0, 3);
   const ratingWidth = Math.round(offer.rating) * 20;
   const offerTypeLabel = `${offer.type[0].toUpperCase()}${offer.type.slice(1)}`;
-  const mapOffers = [offer, ...nearbyOffers];
   const commentError = offerPage.commentError?.offerId === id ? offerPage.commentError.message : null;
 
   return (

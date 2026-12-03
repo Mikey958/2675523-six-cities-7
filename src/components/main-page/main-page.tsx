@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { changeActiveOffer, changeCity, changeSortType, setAuthorizationStatus, setUserInfo } from '../../store/action';
@@ -6,7 +6,7 @@ import { type AppDispatch, type RootState } from '../../store';
 import { dropToken } from '../../services/token';
 import { AuthorizationStatus } from '../../types/authorization-status';
 import { type SortType } from '../../types/sort-type';
-import sortOffers from '../../utils/sort-offers';
+import { selectCityOffers, selectFavoriteCount, selectSortedCityOffers } from '../../store/selectors';
 import CitiesList from '../cities-list/cities-list';
 import Map from '../map/map';
 import OffersList from '../offers-list/offers-list';
@@ -17,25 +17,28 @@ const cities = ['Paris', 'Cologne', 'Brussels', 'Amsterdam', 'Hamburg', 'Dusseld
 
 function MainPage() {
   const dispatch = useDispatch<AppDispatch>();
-  const currentCity = useSelector((state: RootState) => state.city);
-  const offers = useSelector((state: RootState) => state.offers);
-  const isOffersLoading = useSelector((state: RootState) => state.isOffersLoading);
-  const sortType = useSelector((state: RootState) => state.sortType);
-  const activeOfferId = useSelector((state: RootState) => state.activeOfferId);
-  const authorizationStatus = useSelector((state: RootState) => state.authorizationStatus);
-  const user = useSelector((state: RootState) => state.user);
-  const cityOffers = useMemo(() => offers.filter((offer) => offer.city === currentCity), [currentCity, offers]);
-  const sortedOffers = useMemo(() => sortOffers(cityOffers, sortType), [cityOffers, sortType]);
-
-  if (isOffersLoading || authorizationStatus === AuthorizationStatus.Unknown) {
-    return <Spinner />;
-  }
+  const currentCity = useSelector((state: RootState) => state.catalog.city);
+  const isOffersLoading = useSelector((state: RootState) => state.catalog.isOffersLoading);
+  const sortType = useSelector((state: RootState) => state.catalog.sortType);
+  const activeOfferId = useSelector((state: RootState) => state.catalog.activeOfferId);
+  const authorizationStatus = useSelector((state: RootState) => state.user.authorizationStatus);
+  const user = useSelector((state: RootState) => state.user.info);
+  const cityOffers = useSelector(selectCityOffers);
+  const sortedOffers = useSelector(selectSortedCityOffers);
+  const favoriteCount = useSelector(selectFavoriteCount);
 
   const handleSignOut = () => {
     dropToken();
     dispatch(setUserInfo(null));
     dispatch(setAuthorizationStatus(AuthorizationStatus.NoAuth));
   };
+  const handleActiveOfferChange = useCallback((offerId: string | null) => {
+    dispatch(changeActiveOffer(offerId));
+  }, [dispatch]);
+
+  if (isOffersLoading || authorizationStatus === AuthorizationStatus.Unknown) {
+    return <Spinner />;
+  }
 
   return (
     <div className="page page--gray page--main">
@@ -57,7 +60,7 @@ function MainPage() {
                           {user.avatarUrl && <img className="header__avatar user__avatar" src={user.avatarUrl} width="20" height="20" alt="" />}
                         </div>
                         <span className="header__user-name user__name">{user.email}</span>
-                        <span className="header__favorite-count">{offers.filter((offer) => offer.isFavorite).length}</span>
+                        <span className="header__favorite-count">{favoriteCount}</span>
                       </Link>
                     </li>
                     <li className="header__nav-item">
@@ -103,7 +106,7 @@ function MainPage() {
                 <OffersList
                   offers={sortedOffers}
                   activeOfferId={activeOfferId}
-                  onActiveOfferChange={(offerId) => dispatch(changeActiveOffer(offerId))}
+                  onActiveOfferChange={handleActiveOfferChange}
                 />
               ) : (
                 <div className="cities__places-list places__list tabs__content">
