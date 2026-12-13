@@ -23,7 +23,7 @@ import {
 } from '../../constants';
 
 function OfferPage() {
-  const { offerId } = useParams();
+  const { id: offerId } = useParams();
   const dispatch = useDispatch<AppDispatch>();
   const authorizationStatus = useSelector((state: RootState) => state.user.authorizationStatus);
   const offerPage = useSelector((state: RootState) => state.offerPage);

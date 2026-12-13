@@ -16,7 +16,7 @@ vi.mock('../map/map', () => ({
 function OfferPageRoute() {
   return (
     <Routes>
-      <Route path="/offer/:offerId" element={<OfferPage />} />
+      <Route path="/offer/:id" element={<OfferPage />} />
     </Routes>
   );
 }
